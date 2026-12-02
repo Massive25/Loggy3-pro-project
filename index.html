@@ -1,37 +1,57 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#08783f">
-  <title>Loggy3 — M-PESA Expense Tracker</title>
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08783f">
+  <title>Loggy3 M-PESA Tracker</title><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main class="app-shell">
-    <header class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true">L3</span><div><p class="eyebrow">LOGGY3 PRO</p><h1>M-PESA Tracker</h1></div></div><button id="clearBtn" class="button button-ghost" type="button">Clear all</button></header>
-    <section class="hero"><div><p class="eyebrow">EXPENSE OVERVIEW</p><h2>Your M-PESA activity, at a glance.</h2></div><p class="privacy"><span></span> Stored privately in this browser</p></section>
-    <section class="stats" aria-label="Transaction summary">
-      <article class="stat-card"><span>Transactions</span><strong id="count">0</strong><small>saved entries</small></article>
-      <article class="stat-card stat-spent"><span>Total spent</span><strong id="total">KES 0.00</strong><small>outgoing payments</small></article>
-      <article class="stat-card stat-received"><span>Total received</span><strong id="received">KES 0.00</strong><small>money coming in</small></article>
-      <article class="stat-card stat-balance"><span>Latest balance</span><strong id="balance">Not found</strong><small>from your latest SMS</small></article>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">L3</span><div><p>LOGGY3 PRO</p><strong>M-PESA Tracker</strong></div></div>
+    <nav aria-label="Main navigation">
+      <button class="nav-item active" data-page="dashboard">▦ <span>Dashboard</span></button>
+      <button class="nav-item" data-page="transactions">≡ <span>Transactions</span></button>
+      <button class="nav-item" data-page="reports">◷ <span>Reports</span></button>
+      <button class="nav-item" data-page="settings">⚙ <span>Settings</span></button>
+    </nav>
+    <button id="clearAll" class="sidebar-clear">Clear app data</button>
+  </aside>
+  <main class="main-content">
+    <header class="topbar"><div><p class="eyebrow" id="pageEyebrow">OVERVIEW</p><h1 id="pageTitle">Dashboard</h1></div><span class="saved-state">● Saved locally</span></header>
+
+    <section class="page active" id="dashboardPage">
+      <div class="stat-grid">
+        <article class="stat"><span>Balance</span><strong id="latestBalance">KES 0.00</strong><small>Latest detected</small></article>
+        <article class="stat green"><span>Total spent</span><strong id="totalSpent">KES 0.00</strong><small>Outgoing entries</small></article>
+        <article class="stat blue"><span>Total received</span><strong id="totalReceived">KES 0.00</strong><small>Incoming entries</small></article>
+        <article class="stat"><span>Transactions</span><strong id="transactionCount">0</strong><small>Saved locally</small></article>
+      </div>
+      <div class="dashboard-grid">
+        <article class="panel"><div class="panel-head"><div><p>Quick entry</p><h2>Add M-PESA transaction</h2></div></div>
+          <div class="tabs"><button class="tab active" data-tab="sms">Paste SMS</button><button class="tab" data-tab="manual">Manual entry</button></div>
+          <div id="smsTab"><label for="smsInput">M-PESA confirmation SMS</label><textarea id="smsInput" rows="8" placeholder="Paste the complete SMS message"></textarea></div>
+          <form id="manualTab" hidden><div class="form-grid"><label>Date<input id="manualDate" type="date"></label><label>Amount (KES)<input id="manualAmount" type="number" min="0.01" step="0.01"></label><label>Type<select id="manualType"><option value="sent">Sent</option><option value="purchase">Purchase</option><option value="received">Received</option><option value="withdrawal">Withdrawal</option><option value="airtime">Airtime</option><option value="bill payment">Bill payment</option></select></label><label>Party<input id="manualParty" type="text" placeholder="Optional"></label></div></form>
+          <label>Category<select id="categoryInput"><option>Uncategorised</option><option>Food</option><option>Transport</option><option>Bills</option><option>Shopping</option><option>Business</option><option>Family</option><option>Airtime</option><option>Health</option><option>Education</option></select></label>
+          <p id="message" class="message" role="status"></p><div class="actions"><button id="addTransaction" class="button primary">Add transaction</button><button id="exportCsv" class="button secondary">Export CSV</button></div>
+        </article>
+        <article class="panel"><div class="panel-head"><div><p>Spending</p><h2>Category breakdown</h2></div></div><div id="categoryBreakdown" class="category-breakdown"></div></article>
+      </div>
     </section>
-    <section class="workspace">
-      <article class="panel parser-panel">
-        <div class="panel-heading"><div><p class="step">01</p><h2>Add a transaction</h2></div></div>
-        <div class="entry-tabs" role="tablist" aria-label="Entry method"><button id="smsTab" class="entry-tab active" type="button" role="tab" aria-selected="true">Paste SMS</button><button id="manualTab" class="entry-tab" type="button" role="tab" aria-selected="false">Manual entry</button></div>
-        <div id="smsEntry"><label for="smsInput">M-PESA SMS</label><textarea id="smsInput" rows="9" placeholder="Paste a complete M-PESA confirmation message here"></textarea></div>
-        <form id="manualEntry" class="manual-entry" hidden><div class="manual-grid"><div><label for="manualDate">Date</label><input id="manualDate" type="date"></div><div><label for="manualAmount">Amount (KES)</label><input id="manualAmount" type="number" min="0.01" step="0.01" placeholder="500.00"></div><div><label for="manualType">Type</label><select id="manualType"><option value="sent">Sent</option><option value="purchase">Purchase</option><option value="received">Received</option><option value="withdrawal">Withdrawal</option><option value="airtime">Airtime</option><option value="bill payment">Bill payment</option></select></div><div><label for="manualParty">Party</label><input id="manualParty" type="text" placeholder="Optional"></div></div></form>
-        <label for="categoryInput">Category</label>
-        <select id="categoryInput"><option value="Uncategorised">Uncategorised</option><option value="Food">Food</option><option value="Transport">Transport</option><option value="Bills">Bills</option><option value="Shopping">Shopping</option><option value="Business">Business</option><option value="Family">Family</option><option value="Airtime">Airtime</option><option value="Health">Health</option><option value="Education">Education</option></select>
-        <p id="message" class="message" role="status"></p><div class="actions"><button id="addBtn" class="button button-primary" type="button">Add transaction</button><button id="exportBtn" class="button button-secondary" type="button">Export CSV</button></div>
-      </article>
-      <article class="panel transactions-panel"><div class="panel-heading transaction-heading"><div><p class="step">02</p><h2>Transactions</h2></div><input id="searchInput" type="search" placeholder="Search transactions" aria-label="Search transactions"></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Code</th><th>Type</th><th>Party</th><th>Category</th><th>Amount</th><th></th></tr></thead><tbody id="transactions"></tbody></table></div></article>
+
+    <section class="page" id="transactionsPage">
+      <article class="panel"><div class="panel-head table-head"><div><p>Records</p><h2>All transactions</h2></div><div class="table-tools"><input id="searchInput" type="search" placeholder="Search"><select id="typeFilter"><option value="all">All types</option><option value="received">Received</option><option value="sent">Sent</option><option value="purchase">Purchase</option><option value="withdrawal">Withdrawal</option><option value="airtime">Airtime</option><option value="bill payment">Bill payment</option></select></div></div>
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Code</th><th>Type</th><th>Party</th><th>Category</th><th>Amount</th><th></th></tr></thead><tbody id="transactionsBody"></tbody></table></div></article>
+    </section>
+
+    <section class="page" id="reportsPage">
+      <div class="report-grid"><article class="panel"><p>Monthly report</p><h2 id="monthReceived">KES 0 received</h2><small id="monthSpent">KES 0 spent</small></article><article class="panel"><p>Net change</p><h2 id="netChange">KES 0</h2><small>Received minus outgoing spend</small></article><article class="panel"><p>Highest category</p><h2 id="topCategory">—</h2><small id="topCategoryAmount">No spending yet</small></article></div>
+      <article class="panel"><div class="panel-head"><div><p>Monthly activity</p><h2>Income and spending</h2></div></div><div id="monthlyChart" class="bar-chart"></div></article>
+    </section>
+
+    <section class="page" id="settingsPage">
+      <article class="panel settings-panel"><p>Preferences</p><h2>Data and privacy</h2><div class="setting-row"><div><strong>Local storage</strong><small>All transaction data stays in this browser.</small></div><span class="status-pill">Enabled</span></div><div class="setting-row"><div><strong>Offline app</strong><small>Once loaded, core files can be cached for offline use.</small></div><span class="status-pill">PWA ready</span></div><div class="setting-row"><div><strong>Backup</strong><small>Export a CSV copy before clearing browser data.</small></div><button id="settingsExport" class="button secondary">Export backup</button></div></article>
     </section>
   </main>
-  <script src="app.js"></script>
-  <script>if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));</script>
-</body>
-</html>
+</div>
+<script type="module" src="app.js"></script>
+</body></html>
