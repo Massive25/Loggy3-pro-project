@@ -1,16 +1,17 @@
 # Loggy3 M-PESA Expense Tracker
 
-A private, browser-based M-PESA SMS parser and expense tracker.
+A private, installable, browser-based M-PESA SMS parser and expense tracker.
 
 ## Features
 
-- Paste M-PESA SMS messages and extract amount, code, date, party, type, and balance
-- Assign categories such as transport, food, bills, shopping, and business
-- Save transactions locally in browser storage
-- Search and delete individual transactions
-- Show transaction count, total outgoing spend, and latest balance
-- Export all saved transactions as CSV
-- Works on desktop and mobile without a backend
+- Parse common M-PESA SMS confirmations
+- Manually enter any transaction if the SMS format is not recognised
+- Assign categories and search transactions
+- Track outgoing spend, received money, and latest balance
+- Delete individual entries or clear all data
+- Export transactions to CSV
+- Store data locally in browser storage
+- Install and use as an offline Progressive Web App
 
 ## Run locally
 
@@ -20,11 +21,6 @@ python3 -m http.server 8000
 
 Open `http://localhost:8000`.
 
-## Publish with GitHub Pages
+## Privacy
 
-1. Merge `fix/mpesa-parser` into `main`.
-2. Open **Settings → Pages**.
-3. Choose **Deploy from a branch**.
-4. Select `main` and the `/ (root)` folder.
-
-No M-PESA credentials or API keys are required. SMS text is processed locally in the browser and is not sent to a server.
+SMS text is processed entirely in the browser. No SMS content is sent to a server or M-PESA API.

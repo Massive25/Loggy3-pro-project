@@ -5,99 +5,70 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#08783f">
   <title>Loggy3 — M-PESA Expense Tracker</title>
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <main class="app-shell">
     <header class="topbar">
       <div class="brand">
-        <span class="brand-mark">L3</span>
-        <div>
-          <p class="eyebrow">LOGGY3 PRO</p>
-          <h1>M-PESA Tracker</h1>
-        </div>
+        <span class="brand-mark" aria-hidden="true">L3</span>
+        <div><p class="eyebrow">LOGGY3 PRO</p><h1>M-PESA Tracker</h1></div>
       </div>
       <button id="clearBtn" class="button button-ghost" type="button">Clear all</button>
     </header>
 
     <section class="hero">
-      <div>
-        <p class="eyebrow">EXPENSE OVERVIEW</p>
-        <h2>Your M-PESA activity, at a glance.</h2>
-      </div>
+      <div><p class="eyebrow">EXPENSE OVERVIEW</p><h2>Your M-PESA activity, at a glance.</h2></div>
       <p class="privacy"><span></span> Stored privately in this browser</p>
     </section>
 
     <section class="stats" aria-label="Transaction summary">
-      <article class="stat-card">
-        <span>Transactions</span>
-        <strong id="count">0</strong>
-        <small>saved messages</small>
-      </article>
-      <article class="stat-card stat-spent">
-        <span>Total spent</span>
-        <strong id="total">KES 0.00</strong>
-        <small>outgoing payments</small>
-      </article>
-      <article class="stat-card stat-balance">
-        <span>Latest balance</span>
-        <strong id="balance">Not found</strong>
-        <small>from your SMS</small>
-      </article>
+      <article class="stat-card"><span>Transactions</span><strong id="count">0</strong><small>saved entries</small></article>
+      <article class="stat-card stat-spent"><span>Total spent</span><strong id="total">KES 0.00</strong><small>outgoing payments</small></article>
+      <article class="stat-card stat-received"><span>Total received</span><strong id="received">KES 0.00</strong><small>money coming in</small></article>
+      <article class="stat-card stat-balance"><span>Latest balance</span><strong id="balance">Not found</strong><small>from your latest SMS</small></article>
     </section>
 
     <section class="workspace">
       <article class="panel parser-panel">
-        <div class="panel-heading">
-          <div>
-            <p class="step">01</p>
-            <h2>Add a transaction</h2>
-          </div>
+        <div class="panel-heading"><div><p class="step">01</p><h2>Add a transaction</h2></div></div>
+
+        <div class="entry-tabs" role="tablist" aria-label="Entry method">
+          <button id="smsTab" class="entry-tab active" type="button" role="tab" aria-selected="true">Paste SMS</button>
+          <button id="manualTab" class="entry-tab" type="button" role="tab" aria-selected="false">Manual entry</button>
         </div>
 
-        <label for="smsInput">Paste M-PESA SMS</label>
-        <textarea id="smsInput" rows="9" placeholder="Example: TQH1234567 Confirmed. Ksh2,500.00 sent to JOHN DOE on 2/12/26 at 10:30 AM. New M-PESA balance is Ksh8,240.50."></textarea>
+        <div id="smsEntry">
+          <label for="smsInput">M-PESA SMS</label>
+          <textarea id="smsInput" rows="9" placeholder="Paste a complete M-PESA confirmation message here"></textarea>
+        </div>
+
+        <form id="manualEntry" class="manual-entry" hidden>
+          <div class="manual-grid">
+            <div><label for="manualDate">Date</label><input id="manualDate" type="date"></div>
+            <div><label for="manualAmount">Amount (KES)</label><input id="manualAmount" type="number" min="0.01" step="0.01" placeholder="500.00"></div>
+            <div><label for="manualType">Type</label><select id="manualType"><option value="sent">Sent</option><option value="purchase">Purchase</option><option value="received">Received</option><option value="withdrawal">Withdrawal</option><option value="airtime">Airtime</option><option value="bill payment">Bill payment</option></select></div>
+            <div><label for="manualParty">Party</label><input id="manualParty" type="text" placeholder="Optional"></div>
+          </div>
+        </form>
 
         <label for="categoryInput">Category</label>
         <select id="categoryInput">
-          <option value="Uncategorised">Uncategorised</option>
-          <option value="Food">Food</option>
-          <option value="Transport">Transport</option>
-          <option value="Bills">Bills</option>
-          <option value="Shopping">Shopping</option>
-          <option value="Business">Business</option>
-          <option value="Family">Family</option>
-          <option value="Airtime">Airtime</option>
+          <option value="Uncategorised">Uncategorised</option><option value="Food">Food</option><option value="Transport">Transport</option><option value="Bills">Bills</option><option value="Shopping">Shopping</option><option value="Business">Business</option><option value="Family">Family</option><option value="Airtime">Airtime</option><option value="Health">Health</option><option value="Education">Education</option>
         </select>
 
         <p id="message" class="message" role="status"></p>
-        <div class="actions">
-          <button id="addBtn" class="button button-primary" type="button">Add transaction</button>
-          <button id="exportBtn" class="button button-secondary" type="button">Export CSV</button>
-        </div>
+        <div class="actions"><button id="addBtn" class="button button-primary" type="button">Add transaction</button><button id="exportBtn" class="button button-secondary" type="button">Export CSV</button></div>
       </article>
 
       <article class="panel transactions-panel">
-        <div class="panel-heading transaction-heading">
-          <div>
-            <p class="step">02</p>
-            <h2>Transactions</h2>
-          </div>
-          <input id="searchInput" type="search" placeholder="Search transactions" aria-label="Search transactions">
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Date</th><th>Code</th><th>Type</th><th>Party</th><th>Category</th><th>Amount</th><th></th></tr>
-            </thead>
-            <tbody id="transactions"></tbody>
-          </table>
-        </div>
+        <div class="panel-heading transaction-heading"><div><p class="step">02</p><h2>Transactions</h2></div><input id="searchInput" type="search" placeholder="Search transactions" aria-label="Search transactions"></div>
+        <div class="table-wrap"><table><thead><tr><th>Date</th><th>Code</th><th>Type</th><th>Party</th><th>Category</th><th>Amount</th><th></th></tr></thead><tbody id="transactions"></tbody></table></div>
       </article>
     </section>
   </main>
-
   <script src="app.js"></script>
+  <script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));</script>
 </body>
 </html>
