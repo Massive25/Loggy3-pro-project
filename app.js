@@ -1,10 +1,10 @@
 import { Store } from './js/store.js';
 import { Parser } from './js/parser.js';
-import { formatCurrency, normalizeNumber } from './js/format.js';
+import { formatCurrency, normalizeNumber, localDate } from './js/format.js';
 import { renderDashboard, renderTransactions, renderReports, renderCategoryBreakdown, renderMonthlyChart } from './js/views.js';
 import { exportTransactions } from './js/export.js';
 
-const store = new Store('loggy3-mpesa-v4');
+const store = new Store('loggy3-mpesa-v4',['loggy3-mpesa-v3','loggy3-mpesa-transactions-v3']);
 const parser = new Parser();
 let state = { entries: store.load(), search: '', type: 'all', entryMode: 'sms' };
 
@@ -25,7 +25,7 @@ function switchPage(page){
 }
 
 document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>switchPage(b.dataset.page)));
-document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{state.entryMode=t.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));el('smsTab').hidden=state.entryMode!== 'sms';el('manualTab').hidden=state.entryMode!== 'manual';if(state.entryMode==='manual'&&!el('manualDate').value)el('manualDate').value=new Date().toISOString().slice(0,10)}));
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{state.entryMode=t.dataset.tab;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));el('smsTab').hidden=state.entryMode!== 'sms';el('manualTab').hidden=state.entryMode!== 'manual';if(state.entryMode==='manual'&&!el('manualDate').value)el('manualDate').value=localDate()}));
 
 el('addTransaction').addEventListener('click',()=>{
  try{
@@ -38,10 +38,10 @@ el('addTransaction').addEventListener('click',()=>{
 });
 
 el('searchInput').addEventListener('input',e=>{state.search=e.target.value;render()});el('typeFilter').addEventListener('change',e=>{state.type=e.target.value;render()});
-el('transactionsBody').addEventListener('click',e=>{const b=e.target.closest('.delete-row');if(!b)return;state.entries=state.entries.filter(x=>x.id!==b.dataset.id);store.save(state.entries);setMessage('Transaction deleted.');render()});
+el('transactionsBody').addEventListener('click',e=>{const b=e.target.closest('.delete-row');if(!b)return;state.entries=state.entries.filter(x=>x.id!==b.dataset.id);try{store.save(state.entries);setMessage('Transaction deleted.');render()}catch(error){setMessage(error.message,true)}});
 
-const exportData=()=>exportTransactions(state.entries);el('exportCsv').addEventListener('click',exportData);el('settingsExport').addEventListener('click',exportData);
-el('clearAll').addEventListener('click',()=>{if(state.entries.length&&confirm('Delete every saved transaction?')){state.entries=[];store.save(state.entries);render();setMessage('All transactions cleared.')}});
+const exportData=()=>{if(!exportTransactions(state.entries))setMessage('Nothing to export yet.',true);else setMessage('CSV export downloaded.')};el('exportCsv').addEventListener('click',exportData);el('settingsExport').addEventListener('click',exportData);
+el('clearAll').addEventListener('click',()=>{if(!state.entries.length){setMessage('All transactions are already cleared.',true);return}if(confirm('Delete every saved transaction?')){state.entries=[];try{store.save(state.entries);render();setMessage('All transactions cleared.')}catch(error){setMessage(error.message,true)}}});
 
 render();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));

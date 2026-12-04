@@ -2,5 +2,8 @@
 import {Parser} from '../js/parser.js';
 const parser=new Parser(),tests=[];
 function check(name,actual,expected){const pass=actual===expected;tests.push(`${pass?'PASS':'FAIL'} ${name}`)}
-const sent=parser.parse('TQH1234567 Confirmed. Ksh2,500.00 sent to JOHN DOE on 2/12/26 at 10:30 AM. New M-PESA balance is Ksh8,240.50.','Transport');check('sent amount',sent.amount,2500);check('sent type',sent.type,'sent');check('sent code',sent.code,'TQH1234567');const received=parser.parse('RJK1234567 Confirmed. You have received Ksh1,000.00 from JANE DOE on 2/12/26.','Family');check('received type',received.type,'received');document.getElementById('output').textContent=tests.join('\n');
+function suite(name,fn){try{fn()}catch(error){tests.push(`FAIL ${name}: ${error.message}`)}}
+suite('sent',()=>{const sent=parser.parse('TQH1234567 Confirmed. Ksh2,500.00 sent to JOHN DOE on 2/12/26 at 10:30 AM. New M-PESA balance is Ksh8,240.50.','Transport');check('sent amount',sent.amount,2500);check('sent type',sent.type,'sent');check('sent code',sent.code,'TQH1234567');check('sent party',sent.party,'JOHN DOE');check('sent balance',sent.balance,8240.5)});
+suite('received',()=>{const received=parser.parse('RJK1234567 Confirmed. You have received Ksh1,000.00 from JANE DOE on 2/12/26.','Family');check('received type',received.type,'received');check('received code',received.code,'RJK1234567');check('received party',received.party,'JANE DOE')});
+document.getElementById('output').textContent=tests.join('\n');
 </script></body></html>
