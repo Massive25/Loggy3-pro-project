@@ -1,21 +1,37 @@
-#Loggy3 pro -M-Pesa Tracker
-expenses=[]
-def add_expense(amount, category,desc):
-  if amount <=0:
-    print("Invalid amount")
-    return none
-    expenses.append({"amount": amount, "amount, "category": category, "desc": desc})
-    print(f"Added {category}: KES {amount}")
+"""Loggy3 pro M-PESA expense tracker demo."""
+
+expenses = []
+
+
+def add_expense(amount, category, desc):
+    """Validate and add an expense."""
+    if not isinstance(amount, (int, float)) or isinstance(amount, bool) or amount <= 0:
+        print("Invalid amount")
+        return False
+    if not isinstance(category, str) or not category.strip():
+        print("Invalid category")
+        return False
+
+    expenses.append({"amount": amount, "category": category.strip(), "desc": desc})
+    print(f"Added {category.strip()}: KES {amount}")
     return True
+
+
 def total():
-    return sum(e["amount"] for e in expenses)
+    return sum(expense["amount"] for expense in expenses)
+
+
 def report():
     print("\n---Loggy3 Report---")
-    for e in expenses:
-        Print(f"{e{'category']}: KES {e['amount']} - {e['desc']}"
-    Print(f"Total: KES {total()}")
-#Demo
-add_expenses(500, "Data", "Safaricom 5GB")
-add_expenses(1200, "Lunch", "Embu Town")
-add_expenses(300, "Boda", "To office")
-report()
+    for expense in expenses:
+        print(
+            f"{expense['category']}: KES {expense['amount']} - {expense['desc']}"
+        )
+    print(f"Total: KES {total()}")
+
+
+if __name__ == "__main__":
+    add_expense(500, "Data", "Safaricom 5GB")
+    add_expense(1200, "Lunch", "Embu Town")
+    add_expense(300, "Boda", "To office")
+    report()

@@ -31,17 +31,17 @@ el('addTransaction').addEventListener('click',()=>{
  try{
   let entry;
   if(state.entryMode==='sms') entry=parser.parse(el('smsInput').value,el('categoryInput').value);
-  else{const amount=normalizeNumber(el('manualAmount').value),date=el('manualDate').value,type=el('manualType').value,party=el('manualParty').value.trim();if(!date||!Number.isFinite(amount)||amount<=0)throw new Error('Enter a valid date and amount.');entry=parser.manual({amount,date,type,party,category:el('categoryInput').value})}
+  else{const amount=normalizeNumber(el('manualAmount').value),date=el('manualDate').value,type=el('manualType').value,party=el('manualParty').value.trim();if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(new Date(`${date}T12:00:00`).getTime())||!Number.isFinite(amount)||amount<=0)throw new Error('Enter a valid date and amount.');entry=parser.manual({amount,date,type,party,category:el('categoryInput').value})}
   if(entry.code!=='—'&&state.entries.some(x=>x.code===entry.code))throw new Error('This transaction has already been added.');
-  state.entries.push(entry);store.save(state.entries);el('smsInput').value='';el('manualAmount').value='';el('manualParty').value='';setMessage('Transaction added successfully.');render();
+  const entries=[...state.entries,entry];store.save(entries);state.entries=entries;el('smsInput').value='';el('manualAmount').value='';el('manualParty').value='';setMessage('Transaction added successfully.');render();
  }catch(error){setMessage(error.message,true)}
 });
 
 el('searchInput').addEventListener('input',e=>{state.search=e.target.value;render()});el('typeFilter').addEventListener('change',e=>{state.type=e.target.value;render()});
-el('transactionsBody').addEventListener('click',e=>{const b=e.target.closest('.delete-row');if(!b)return;state.entries=state.entries.filter(x=>x.id!==b.dataset.id);try{store.save(state.entries);setMessage('Transaction deleted.');render()}catch(error){setMessage(error.message,true)}});
+el('transactionsBody').addEventListener('click',e=>{const b=e.target.closest('.delete-row');if(!b)return;const entries=state.entries.filter(x=>x.id!==b.dataset.id);try{store.save(entries);state.entries=entries;setMessage('Transaction deleted.');render()}catch(error){setMessage(error.message,true)}});
 
 const exportData=()=>{if(!exportTransactions(state.entries))setMessage('Nothing to export yet.',true);else setMessage('CSV export downloaded.')};el('exportCsv').addEventListener('click',exportData);el('settingsExport').addEventListener('click',exportData);
-el('clearAll').addEventListener('click',()=>{if(!state.entries.length){setMessage('All transactions are already cleared.',true);return}if(confirm('Delete every saved transaction?')){state.entries=[];try{store.save(state.entries);render();setMessage('All transactions cleared.')}catch(error){setMessage(error.message,true)}}});
+el('clearAll').addEventListener('click',()=>{if(!state.entries.length){setMessage('All transactions are already cleared.',true);return}if(confirm('Delete every saved transaction?')){try{store.clear();state.entries=[];render();setMessage('All transactions cleared.')}catch(error){setMessage(error.message,true)}}});
 
 render();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
