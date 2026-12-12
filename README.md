@@ -23,6 +23,10 @@ A modular, installable, offline-first browser application for entering, categori
 - `sw.js` — offline cache
 - `manifest.webmanifest` — install metadata
 
+## Daraja sandbox
+
+The optional STK Push flow is sandbox-only and requires a separately deployed Python backend. Follow `docs/DEPLOYMENT.md`; do not put Daraja credentials in the browser app. This test integration does not make live payments.
+
 ## Run locally
 
 ```bash

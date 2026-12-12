@@ -3,6 +3,7 @@ import { Parser } from './js/parser.js';
 import { formatCurrency, normalizeNumber, localDate } from './js/format.js';
 import { renderDashboard, renderTransactions, renderReports, renderCategoryBreakdown, renderMonthlyChart } from './js/views.js';
 import { exportTransactions } from './js/export.js';
+import { createSandboxPayment, getSandboxPayment } from './js/payment-client.js';
 
 const store = new Store('loggy3-mpesa-v4',['loggy3-mpesa-v3','loggy3-mpesa-transactions-v3']);
 const parser = new Parser();
@@ -41,6 +42,62 @@ el('searchInput').addEventListener('input',e=>{state.search=e.target.value;rende
 el('transactionsBody').addEventListener('click',e=>{const b=e.target.closest('.delete-row');if(!b)return;const entries=state.entries.filter(x=>x.id!==b.dataset.id);try{store.save(entries);state.entries=entries;setMessage('Transaction deleted.');render()}catch(error){setMessage(error.message,true)}});
 
 const exportData=()=>{if(!exportTransactions(state.entries))setMessage('Nothing to export yet.',true);else setMessage('CSV export downloaded.')};el('exportCsv').addEventListener('click',exportData);el('settingsExport').addEventListener('click',exportData);
+const paymentMessage=(text,error=false)=>{const message=el('paymentMessage');message.textContent=text;message.className=`message ${error?'error':'success'}`};
+let activePaymentId=sessionStorage.getItem('loggy3-pending-payment-id')||'';
+const checkPaymentButton=el('checkPaymentStatus');
+const stkPushButton=el('stkPushButton');
+checkPaymentButton.disabled=!activePaymentId;
+stkPushButton.disabled=Boolean(activePaymentId);
+if(activePaymentId)paymentMessage('A sandbox payment is still being checked. Do not submit it again.');
+function recordSandboxPayment(payment){
+ const receipt=payment.receipt_number||`sandbox-${payment.id}`;
+ if(state.entries.some(entry=>entry.code===receipt))return;
+ const entry={id:`${Date.now()}-${Math.random().toString(16).slice(2)}`,code:receipt,amount:payment.amount,type:'received',party:`Sandbox STK payment ••••${payment.phone_last4}`,category:'Business',date:localDate(),balance:null,raw:'Daraja sandbox test payment',createdAt:new Date().toISOString()};
+ const entries=[...state.entries,entry];
+ store.save(entries);
+ state.entries=entries;
+ render();
+}
+async function updateSandboxPayment(paymentId){
+ const {payment}=await getSandboxPayment(paymentId);
+ if(payment.status==='paid'){
+  try{recordSandboxPayment(payment)}
+  catch{paymentMessage('Sandbox payment succeeded, but this browser could not save its record. Export or record it manually.',true);return true}
+  sessionStorage.removeItem('loggy3-pending-payment-id');activePaymentId='';checkPaymentButton.disabled=true;stkPushButton.disabled=false;
+  paymentMessage(`Sandbox payment succeeded${payment.receipt_number?` (receipt ${payment.receipt_number})`:''}.`);
+  return true;
+ }
+ if(payment.status==='failed'){
+  sessionStorage.removeItem('loggy3-pending-payment-id');activePaymentId='';checkPaymentButton.disabled=true;
+  stkPushButton.disabled=false;
+  paymentMessage(payment.result_description||'Sandbox payment failed.',true);
+  return true;
+ }
+ paymentMessage('Payment is still pending. Complete the test prompt, then check status. Do not submit it again.');
+ return false;
+}
+el('stkPushForm').addEventListener('submit',async event=>{
+ event.preventDefault();
+ stkPushButton.disabled=true;
+ let initiated=false;
+ try{
+  const result=await createSandboxPayment({phone:el('stkPhone').value,amount:el('stkAmount').value,reference:el('stkReference').value,description:el('stkDescription').value});
+  initiated=true;activePaymentId=result.payment.id;sessionStorage.setItem('loggy3-pending-payment-id',activePaymentId);checkPaymentButton.disabled=false;
+  paymentMessage(result.customer_message||'Sandbox prompt sent. Check the test phone.');
+  for(let attempt=0;attempt<20;attempt++){
+   await new Promise(resolve=>setTimeout(resolve,3000));
+   if(await updateSandboxPayment(activePaymentId))return;
+  }
+ }catch(error){paymentMessage(initiated?`Prompt was sent, but status could not be confirmed: ${error.message}`:error.message,true)}
+ finally{stkPushButton.disabled=Boolean(activePaymentId)}
+});
+checkPaymentButton.addEventListener('click',async()=>{
+ if(!activePaymentId)return;
+ checkPaymentButton.disabled=true;
+ try{await updateSandboxPayment(activePaymentId)}
+ catch(error){paymentMessage(`Could not check payment status: ${error.message}`,true)}
+ finally{checkPaymentButton.disabled=!activePaymentId}
+});
 el('clearAll').addEventListener('click',()=>{if(!state.entries.length){setMessage('All transactions are already cleared.',true);return}if(confirm('Delete every saved transaction?')){try{store.clear();state.entries=[];render();setMessage('All transactions cleared.')}catch(error){setMessage(error.message,true)}}});
 
 render();
