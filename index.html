@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08783f">
   <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Loggy3">
-  <title>Loggy3 M-PESA Tracker</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="stylesheet" href="styles.css">
+  <title>Loggy3 M-PESA Tracker</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="payments.css">
 </head>
 <body>
 <div class="app-shell">
@@ -37,6 +37,20 @@
         </article>
         <article class="panel"><div class="panel-head"><div><p>Spending</p><h2>Category breakdown</h2></div></div><div id="categoryBreakdown" class="category-breakdown"></div></article>
       </div>
+      <article class="panel payment-panel">
+        <div class="panel-head"><div><p>Daraja sandbox</p><h2>Test a business payment</h2></div><span class="status-pill">TEST ONLY</span></div>
+        <p class="payment-warning">Sandbox testing only. This sends a test STK prompt to the configured test phone; it does not move real money. Never enter an M-PESA PIN here.</p>
+        <form id="stkPushForm">
+          <div class="form-grid">
+            <label>Sandbox test phone<input id="stkPhone" type="tel" autocomplete="tel" placeholder="2547XXXXXXXX" required></label>
+            <label>Amount (KES)<input id="stkAmount" type="number" min="1" max="10000" step="1" required></label>
+            <label>Account reference<input id="stkReference" type="text" maxlength="12" value="Loggy3" required></label>
+            <label>Description<input id="stkDescription" type="text" maxlength="20" value="Loggy3 payment" required></label>
+          </div>
+          <p id="paymentMessage" class="message" role="status" aria-live="polite"></p>
+          <div class="actions"><button id="stkPushButton" class="button primary" type="submit">Send sandbox STK prompt</button><button id="checkPaymentStatus" class="button secondary" type="button" disabled>Check payment status</button></div>
+        </form>
+      </article>
     </section>
 
     <section class="page" id="transactionsPage">
