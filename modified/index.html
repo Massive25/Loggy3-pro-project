@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08783f">
+  <title>Loggy3 M-PESA Tracker</title><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">L3</span><div><p>LOGGY3 PRO</p><strong>M-PESA Tracker</strong></div></div>
+    <nav aria-label="Main navigation">
+      <button class="nav-item active" data-page="dashboard">▦ <span>Dashboard</span></button>
+      <button class="nav-item" data-page="transactions">≡ <span>Transactions</span></button>
+      <button class="nav-item" data-page="reports">◷ <span>Reports</span></button>
+      <button class="nav-item" data-page="settings">⚙ <span>Settings</span></button>
+      <button class="nav-item" data-page="daraja">↔ <span>Daraja Sandbox</span></button>
+    </nav>
+    <button id="clearAll" class="sidebar-clear">Clear app data</button>
+  </aside>
+  <main class="main-content">
+    <header class="topbar"><div><p class="eyebrow" id="pageEyebrow">OVERVIEW</p><h1 id="pageTitle">Dashboard</h1></div><span class="saved-state">● Saved locally</span></header>
+
+    <section class="page active" id="dashboardPage">
+      <div class="stat-grid">
+        <article class="stat"><span>Balance</span><strong id="latestBalance">KES 0.00</strong><small>Latest detected</small></article>
+        <article class="stat green"><span>Total spent</span><strong id="totalSpent">KES 0.00</strong><small>Outgoing entries</small></article>
+        <article class="stat blue"><span>Total received</span><strong id="totalReceived">KES 0.00</strong><small>Incoming entries</small></article>
+        <article class="stat"><span>Transactions</span><strong id="transactionCount">0</strong><small>Saved locally</small></article>
+      </div>
+      <div class="dashboard-grid">
+        <article class="panel"><div class="panel-head"><div><p>Quick entry</p><h2>Add M-PESA transaction</h2></div></div>
+          <div class="tabs"><button class="tab active" data-tab="sms">Paste SMS</button><button class="tab" data-tab="manual">Manual entry</button></div>
+          <div id="smsTab"><label for="smsInput">M-PESA confirmation SMS</label><textarea id="smsInput" rows="8" placeholder="Paste the complete SMS message"></textarea></div>
+          <form id="manualTab" hidden><div class="form-grid"><label>Date<input id="manualDate" type="date"></label><label>Amount (KES)<input id="manualAmount" type="number" min="0.01" step="0.01"></label><label>Type<select id="manualType"><option value="sent">Sent</option><option value="purchase">Purchase</option><option value="received">Received</option><option value="withdrawal">Withdrawal</option><option value="airtime">Airtime</option><option value="bill payment">Bill payment</option></select></label><label>Party<input id="manualParty" type="text" placeholder="Optional"></label></div></form>
+          <label>Category<select id="categoryInput"><option>Uncategorised</option><option>Food</option><option>Transport</option><option>Bills</option><option>Shopping</option><option>Business</option><option>Family</option><option>Airtime</option><option>Health</option><option>Education</option></select></label>
+          <p id="message" class="message" role="status"></p><div class="actions"><button id="addTransaction" class="button primary">Add transaction</button><button id="exportCsv" class="button secondary">Export CSV</button></div>
+        </article>
+        <article class="panel"><div class="panel-head"><div><p>Spending</p><h2>Category breakdown</h2></div></div><div id="categoryBreakdown" class="category-breakdown"></div></article>
+      </div>
+    </section>
+
+    <section class="page" id="transactionsPage">
+      <article class="panel"><div class="panel-head table-head"><div><p>Records</p><h2>All transactions</h2></div><div class="table-tools"><input id="searchInput" type="search" placeholder="Search"><select id="typeFilter"><option value="all">All types</option><option value="received">Received</option><option value="sent">Sent</option><option value="purchase">Purchase</option><option value="withdrawal">Withdrawal</option><option value="airtime">Airtime</option><option value="bill payment">Bill payment</option></select></div></div>
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>Code</th><th>Type</th><th>Party</th><th>Category</th><th>Amount</th><th></th></tr></thead><tbody id="transactionsBody"></tbody></table></div></article>
+    </section>
+
+    <section class="page" id="reportsPage">
+      <div class="report-grid"><article class="panel"><p>Monthly report</p><h2 id="monthReceived">KES 0 received</h2><small id="monthSpent">KES 0 spent</small></article><article class="panel"><p>Net change</p><h2 id="netChange">KES 0</h2><small>Received minus outgoing spend</small></article><article class="panel"><p>Highest category</p><h2 id="topCategory">—</h2><small id="topCategoryAmount">No spending yet</small></article></div>
+      <article class="panel"><div class="panel-head"><div><p>Monthly activity</p><h2>Income and spending</h2></div></div><div id="monthlyChart" class="bar-chart"></div></article>
+    </section>
+
+    <section class="page" id="settingsPage">
+      <article class="panel settings-panel"><p>Preferences</p><h2>Data and privacy</h2><div class="setting-row"><div><strong>Local storage</strong><small>All transaction data stays in this browser.</small></div><span class="status-pill">Enabled</span></div><div class="setting-row"><div><strong>Offline app</strong><small>Once loaded, core files can be cached for offline use.</small></div><span class="status-pill">PWA ready</span></div><div class="setting-row"><div><strong>Backup</strong><small>Export a CSV copy before clearing browser data.</small></div><button id="settingsExport" class="button secondary">Export backup</button></div></article>
+    </section>
+
+    <section class="page" id="darajaPage">
+      <article class="panel settings-panel">
+        <div class="panel-head"><div><p>API CONNECTION</p><h2>Daraja sandbox</h2></div><span id="darajaServerStatus" class="status-pill">Checking backend…</span></div>
+        <p class="muted">Test STK Push and C2B callbacks using your Daraja sandbox. This does not connect to or import personal M-PESA history.</p>
+        <label for="darajaToken">Backend API token</label>
+        <div class="inline-controls"><input id="darajaToken" type="password" autocomplete="off" placeholder="Enter MPESA_API_TOKEN from your server .env"><button id="connectDaraja" class="button primary">Connect</button><button id="disconnectDaraja" class="button secondary" disabled>Disconnect</button></div>
+        <p class="muted">The token is held in memory for this page only; refreshing clears it. Never use this browser-token setup for a public production app.</p>
+        <p id="darajaMessage" class="message" role="status"></p>
+      </article>
+
+      <div class="dashboard-grid daraja-grid">
+        <article class="panel">
+          <div class="panel-head"><div><p>OUTGOING TEST REQUEST</p><h2>STK Push</h2></div></div>
+          <label for="stkPhone">Sandbox phone number</label><input id="stkPhone" type="tel" inputmode="tel" placeholder="0712345678">
+          <div class="form-grid">
+            <label for="stkAmount">Amount (KES)<input id="stkAmount" type="number" min="1" max="150000" step="1" value="1"></label>
+            <label for="stkReference">Account reference<input id="stkReference" type="text" maxlength="12" value="Loggy3"></label>
+          </div>
+          <label for="stkDescription">Description</label><input id="stkDescription" type="text" maxlength="13" value="M-PESA pay">
+          <button id="sendStkPush" class="button primary daraja-action">Send sandbox STK prompt</button>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head"><div><p>INCOMING TEST NOTIFICATIONS</p><h2>C2B callbacks</h2></div></div>
+          <p class="muted">Register the public HTTPS callback URLs configured on your backend, or simulate a sandbox payment.</p>
+          <button id="registerC2b" class="button secondary daraja-action">Register C2B callback URLs</button>
+          <label for="c2bPhone">Sandbox phone number</label><input id="c2bPhone" type="tel" inputmode="tel" placeholder="0712345678">
+          <div class="form-grid">
+            <label for="c2bAmount">Amount (KES)<input id="c2bAmount" type="number" min="1" max="150000" step="1" value="1"></label>
+            <label for="c2bReference">Account reference<input id="c2bReference" type="text" maxlength="20" value="Loggy3"></label>
+          </div>
+          <button id="simulateC2b" class="button primary daraja-action">Simulate C2B payment</button>
+          <button id="syncDaraja" class="button secondary daraja-action">Sync callback transactions</button>
+        </article>
+      </div>
+    </section>
+  </main>
+</div>
+<script type="module" src="app.js?v=9"></script>
+</body></html>
