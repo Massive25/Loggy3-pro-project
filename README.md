@@ -1,6 +1,6 @@
 # Loggy3 M-PESA Expense Tracker
 
-A modular, installable, offline-first browser application for entering, categorising, searching, reporting on, and exporting M-PESA transactions.
+A modular, installable, offline-capable browser application for entering, categorising, searching, reporting on, and exporting M-PESA transactions.
 
 ## Technology
 
@@ -22,6 +22,8 @@ A modular, installable, offline-first browser application for entering, categori
 - `js/export.js` — CSV download
 - `sw.js` — offline cache
 - `manifest.webmanifest` — install metadata
+- `tests/test.html` — parser smoke tests
+- `docs/` — deployment, privacy, and testing guides
 
 ## Run locally
 
@@ -29,8 +31,8 @@ A modular, installable, offline-first browser application for entering, categori
 python3 -m http.server 8000
 ```
 
-Open `http://localhost:8000`.
+Open `http://localhost:8000`. The application and parser work locally; an initial load over HTTP or HTTPS is required before the service worker can provide offline access.
 
 ## Privacy
 
-SMS text is processed locally. Nothing is uploaded to a server.
+SMS text pasted into the app is processed locally in the browser. It is not transmitted to a server or M-PESA API. Transaction data is stored in browser `localStorage` and can be removed by clearing the site's browser data.
